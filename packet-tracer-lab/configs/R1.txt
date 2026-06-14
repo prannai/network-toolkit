@@ -1,0 +1,50 @@
+! ===========================================================
+!  R1 - Router-on-a-Stick: inter-VLAN routing + DHCP + ACL
+!  Paste into global config (conf t). Adjust G0/0 to your model.
+! ===========================================================
+enable
+configure terminal
+!
+hostname R1
+no ip domain-lookup
+!
+! --- DHCP for the Staff VLAN (10): reserve .1-.10 for infra ---
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+!
+ip dhcp pool STAFF
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+exit
+!
+! --- Physical link to SW1 (carries all VLAN tags) ---
+interface GigabitEthernet0/0
+ no ip address
+ no shutdown
+exit
+!
+! --- One 802.1Q subinterface per VLAN ---
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip access-group STAFF_IN in
+exit
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+exit
+interface GigabitEthernet0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.99.1 255.255.255.0
+exit
+!
+! --- ACL: Staff -> Servers on web only; Staff denied Management ---
+ip access-list extended STAFF_IN
+ permit tcp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 eq 80
+ permit tcp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 eq 443
+ deny   ip  192.168.10.0 0.0.0.255 192.168.99.0 0.0.0.255
+ permit ip  any any
+exit
+!
+end
+write memory

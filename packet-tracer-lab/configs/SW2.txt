@@ -1,0 +1,46 @@
+! ===========================================================
+!  SW2 - Access switch: trunk to SW1, access ports for users
+! ===========================================================
+enable
+configure terminal
+!
+hostname SW2
+no ip domain-lookup
+!
+vlan 10
+ name STAFF
+vlan 20
+ name SERVERS
+vlan 99
+ name MANAGEMENT
+exit
+!
+! --- Trunk back to the core switch ---
+interface GigabitEthernet0/1
+ description Trunk to SW1
+ switchport mode trunk
+exit
+!
+! --- Staff PC (DHCP from R1) ---
+interface FastEthernet0/1
+ description Staff PC
+ switchport mode access
+ switchport access vlan 10
+exit
+!
+! --- Admin PC (Management) ---
+interface FastEthernet0/2
+ description Admin PC
+ switchport mode access
+ switchport access vlan 99
+exit
+!
+! --- Management SVI + default gateway ---
+interface Vlan99
+ ip address 192.168.99.3 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.99.1
+!
+end
+write memory
