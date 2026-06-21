@@ -1,0 +1,31 @@
+! ===========================================================
+!  R2 / Branch - OSPF dynamic routing (area 0)
+!  Paste into global config (conf t). Router model: 2911.
+! ===========================================================
+enable
+configure terminal
+!
+hostname R2
+no ip domain-lookup
+!
+! --- Branch LAN ---
+interface GigabitEthernet0/1
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+exit
+!
+! --- WAN link to R1 (/30 point-to-point) ---
+interface GigabitEthernet0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+exit
+!
+! --- OSPF: advertise the LAN and the WAN link in area 0 ---
+router ospf 1
+ router-id 2.2.2.2
+ network 192.168.2.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+exit
+!
+end
+write memory

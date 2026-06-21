@@ -5,6 +5,8 @@ A CCNA-level lab I designed to practice the core skills of a Network Analyst:
 access control list (ACL).** Build it in the free [Cisco Packet Tracer](https://www.netacad.com/courses/packet-tracer)
 by following the steps below and pasting in the device configs from `configs/`.
 
+> **Part 2 — OSPF dynamic routing** is in [`ospf-scenario/`](ospf-scenario/): two sites (HQ + Branch) that learn each other's networks automatically via OSPF.
+
 > **Why a guide, not a `.pkt` file?** `.pkt` is Cisco's binary format and can only
 > be created inside Packet Tracer. Building it yourself from this guide is also how
 > you'll learn it well enough to explain it in an interview.
